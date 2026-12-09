@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
+<script>document.documentElement.className=document.documentElement.className.replace("no-js","js");</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Amine Brahimi | Communication &amp; Digital Marketing</title>
@@ -179,11 +180,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 /* ---------- sites & tools ---------- */
 .sites{display:grid;gap:32px}
-.site{display:grid;grid-template-columns:.9fr 1.1fr;background:var(--white);border:1.5px solid var(--ink);border-radius:28px;overflow:hidden}
+.site{background:var(--white);border:1.5px solid var(--ink);border-radius:28px;overflow:hidden}
+.site-inner{display:grid;grid-template-columns:.9fr 1.1fr;height:100%}
 .site-media{order:2;display:flex;align-items:center;justify-content:center;padding:12px;border-left:1.5px solid var(--ink);overflow:hidden}
-.site-media img{width:100%;transition:transform .5s cubic-bezier(.16,1,.3,1)}
+.site-media img{width:100%}
 .site-shot{display:block;width:100%;max-width:680px}
-.site-shot:hover img,.site:focus-within .site-media img{transform:translateY(-6px) rotate(-1deg) scale(1.02)}
 .site-body{padding:36px;display:flex;flex-direction:column;gap:16px}
 .site h3{font-size:clamp(56px,7vw,104px)}
 .site-sum{font-size:18px;line-height:1.45;color:var(--ink-2);max-width:44ch}
@@ -291,7 +292,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none}
   .cell:nth-child(3){border-left:0}
   .cell:nth-child(n+3){border-top:1.5px solid var(--line)}
   .about-grid{grid-template-columns:1fr;gap:40px}
-  .site{grid-template-columns:1fr}
+  .site-inner{grid-template-columns:1fr}
   .site-media{order:0;border-left:0;border-bottom:1.5px solid var(--ink)}
   .about-text{position:static}
   .tile,.tile.wide{grid-column:span 3}
@@ -345,7 +346,7 @@ footer ul{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none}
   .band-track{animation:none}
   .sm-body,.sm-ground,.sm-eye{animation:none}
   .bubble .ch{transition:none}
-  .btn,.post,.site-media img{transition:none}
+  .btn,.post{transition:none}
 }
 
 /* ---------- hero photo / phone flip ---------- */
@@ -402,6 +403,51 @@ button.portrait:hover .peek .arr,button.portrait:focus-visible .peek .arr{transf
 @media (prefers-reduced-motion:reduce){
   button.portrait,.phone-stage,.flip.open .phone-stage,.flip.open button.portrait{transition:none}
   .track{scroll-behavior:auto}
+}
+
+/* ---------- effects: particle portrait ---------- */
+.pp-canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:26px;pointer-events:none;opacity:0;transition:opacity .35s ease;z-index:1}
+.portrait .sticker,.portrait .peek{z-index:2}
+.portrait img{transition:opacity .35s ease}
+.portrait.pp-on .pp-canvas{opacity:1}
+.portrait.pp-on img{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .js .portrait:not(.pp-ready) img{opacity:0;animation:pp-failsafe 0s linear 3.2s forwards}
+}
+@keyframes pp-failsafe{to{opacity:1}}
+
+/* ---------- effects: liquid distortion ---------- */
+.lq-defs{position:absolute;width:0;height:0;overflow:hidden}
+
+/* ---------- effects: 3D parallax on site thumbnails ---------- */
+.site-media{position:relative;isolation:isolate}
+.site-media::before{content:"";position:absolute;inset:-40px;z-index:-1;background-image:radial-gradient(rgba(14,14,14,.16) 1.3px,transparent 1.6px);background-size:18px 18px;transform:translate3d(var(--bx,0px),var(--by,0px),0)}
+.site-media img{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translate3d(var(--tx,0px),var(--ty,0px),0) scale(var(--sc,1));transition:none;will-change:transform}
+
+/* ---------- effects: image accordion (desktop) ---------- */
+.site-tab{display:none}
+@media (min-width:1021px){
+  .sites.acc{display:flex;gap:12px;align-items:stretch;height:var(--acc-h,620px)}
+  .sites.acc .site{position:relative;flex:0 0 84px;flex-grow:0;transition:flex-grow .65s cubic-bezier(.16,1,.3,1);display:block;min-width:0}
+  .sites.acc .site.is-open{flex-grow:1}
+  .sites.acc .site-inner{width:var(--acc-w,872px);height:100%;transition:opacity .35s ease .15s}
+  .sites.acc .site:not(.is-open) .site-inner{opacity:0;transition-delay:0s}
+  .sites.acc .site-tab{display:flex;position:absolute;inset:0;z-index:3;flex-direction:column;align-items:center;justify-content:space-between;padding:22px 0;width:100%;border:0;font:inherit;color:var(--ink);cursor:pointer;transition:opacity .3s ease}
+  .sites.acc .site.is-open .site-tab{opacity:0;visibility:hidden;pointer-events:none}
+  .site-tab .tn{font-weight:800;font-size:14px}
+  .site-tab .tt{writing-mode:vertical-rl;text-orientation:sideways;transform:rotate(180deg);font-weight:900;font-stretch:70%;text-transform:uppercase;font-size:44px;line-height:1;letter-spacing:.01em;white-space:nowrap}
+  .site-tab .tp{writing-mode:vertical-rl;text-orientation:sideways;transform:rotate(180deg);font-size:13px;font-weight:600;white-space:nowrap;opacity:.75}
+  .site-tab .plus{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;background:var(--paper);transition:transform .25s}
+  .site-tab:hover .plus,.site-tab:focus-visible .plus{transform:rotate(90deg)}
+  .site-tab:focus-visible{outline:3px solid var(--blue);outline-offset:-6px;border-radius:24px}
+  .sites.acc .site-inner{display:grid;grid-template-columns:1fr 1.05fr}
+  .sites.acc .site-body{padding:32px 30px}
+  .sites.acc .site h3{font-size:72px}
+  .sites.acc .site-sum{font-size:17px}
+  .sites.acc .site-media{padding:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  .sites.acc .site,.sites.acc .site-inner{transition:none}
 }
 </style>
 </head>
@@ -460,6 +506,7 @@ button.portrait:hover .peek .arr,button.portrait:focus-visible .peek .arr{transf
       <div class="flip" id="flip">
         <button type="button" class="portrait" id="portrait-btn" aria-expanded="false" aria-controls="phone-stage" aria-label="Show my work on a phone" data-en-label="Show my work on a phone" data-fr-label="Voir mes projets sur un téléphone">
           <img src="amine-portrait.jpeg" width="1254" height="1254" alt="Portrait of Amine Brahimi" fetchpriority="high">
+          <canvas class="pp-canvas" aria-hidden="true"></canvas>
           <span class="sticker" aria-hidden="true">EN<br>FR</span>
           <span class="peek" aria-hidden="true"><span class="t-mouse" data-en="Click to see my work" data-fr="Cliquez pour voir mes projets">Click to see my work</span><span class="t-touch" data-en="Tap to see my work" data-fr="Touchez pour voir mes projets">Tap to see my work</span><span class="arr">&rarr;</span></span>
         </button>
@@ -657,7 +704,9 @@ button.portrait:hover .peek .arr,button.portrait:focus-visible .peek .arr{transf
     </div>
     <div class="sites">
 
-      <article class="site">
+      <article class="site" id="site-1">
+        <button type="button" class="site-tab m-sl" aria-expanded="false" aria-controls="site-in-1"><span class="tn">01</span><span class="tt">Speak Lab</span><span class="tp" data-en="Teaching tool" data-fr="Outil pédagogique">Teaching tool</span><span class="plus" aria-hidden="true">+</span></button>
+        <div class="site-inner" id="site-in-1">
         <div class="site-media m-sl">
           <a href="https://speak-lab.pages.dev/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" class="site-shot"><img src="img/speaklab-3d.webp" width="1280" height="740" loading="lazy" alt="Speak Lab shown in a browser window and on a phone: the home page with the word “speak” in large 3D orange letters and a 3D head speaking from the letter k."></a>
         </div>
@@ -671,9 +720,12 @@ button.portrait:hover .peek .arr,button.portrait:focus-visible .peek .arr{transf
             <a class="btn" href="https://speak-lab.pages.dev/prof/" target="_blank" rel="noopener" data-en="Teacher space &nearr;" data-fr="Espace professeur &nearr;">Teacher space &nearr;</a>
           </div>
         </div>
+        </div>
       </article>
 
-      <article class="site">
+      <article class="site" id="site-2">
+        <button type="button" class="site-tab m-kh" aria-expanded="false" aria-controls="site-in-2"><span class="tn">02</span><span class="tt">Khettara</span><span class="tp" data-en="Virtual exhibition" data-fr="Exposition virtuelle">Virtual exhibition</span><span class="plus" aria-hidden="true">+</span></button>
+        <div class="site-inner" id="site-in-2">
         <div class="site-media m-kh">
           <a href="https://aminebrr.github.io/Khettara/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" class="site-shot"><img src="img/khettara-3d.webp" width="1280" height="1090" loading="lazy" alt="Under the Oasis, a virtual exhibition on Morocco’s khettaras, shown in a browser window and on a phone: a 3D cutaway model running from the foothills to the palm grove, with labels for the mother well, shafts, gallery and water table."></a>
         </div>
@@ -686,9 +738,12 @@ button.portrait:hover .peek .arr,button.portrait:focus-visible .peek .arr{transf
             <a class="btn solid" href="https://aminebrr.github.io/Khettara/" target="_blank" rel="noopener" data-en="Open the exhibition &nearr;" data-fr="Ouvrir l’exposition &nearr;">Open the exhibition &nearr;</a>
           </div>
         </div>
+        </div>
       </article>
 
-      <article class="site">
+      <article class="site" id="site-3">
+        <button type="button" class="site-tab m-vd" aria-expanded="false" aria-controls="site-in-3"><span class="tn">03</span><span class="tt">Val d’Isère</span><span class="tp" data-en="Concept site" data-fr="Site concept">Concept site</span><span class="plus" aria-hidden="true">+</span></button>
+        <div class="site-inner" id="site-in-3">
         <div class="site-media m-vd">
           <a href="https://aminebrr.github.io/val-disere/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" class="site-shot"><img src="img/valdisere-3d.webp" width="1280" height="1090" loading="lazy" alt="Le Village, a concept site for Val d’Isère, shown in a browser window and on a phone: a 3D model of the snowy valley and village under the headline “Vivre ici, toute l’année”."></a>
         </div>
@@ -701,9 +756,12 @@ button.portrait:hover .peek .arr,button.portrait:focus-visible .peek .arr{transf
             <a class="btn solid" href="https://aminebrr.github.io/val-disere/" target="_blank" rel="noopener" data-en="Open the site &nearr;" data-fr="Ouvrir le site &nearr;">Open the site &nearr;</a>
           </div>
         </div>
+        </div>
       </article>
 
-      <article class="site">
+      <article class="site" id="site-4">
+        <button type="button" class="site-tab m-etiq" aria-expanded="false" aria-controls="site-in-4"><span class="tn">04</span><span class="tt">Etiq</span><span class="tp" data-en="Interactive tool" data-fr="Outil interactif">Interactive tool</span><span class="plus" aria-hidden="true">+</span></button>
+        <div class="site-inner" id="site-in-4">
         <div class="site-media m-etiq">
           <a href="https://etiqlabel.pages.dev/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" class="site-shot"><img src="img/etiq-3d.webp" width="1280" height="1090" loading="lazy" alt="Etiq shown in a browser window and on a phone: the headline “Does it need an AI label?”, the first question, and the 3D baggage tag printed “LBL, Label required”."></a>
         </div>
@@ -715,6 +773,7 @@ button.portrait:hover .peek .arr,button.portrait:focus-visible .peek .arr{transf
           <div class="btns">
             <a class="btn solid" href="https://etiqlabel.pages.dev/" target="_blank" rel="noopener" data-en="Open Etiq &nearr;" data-fr="Ouvrir Etiq &nearr;">Open Etiq &nearr;</a>
           </div>
+        </div>
         </div>
       </article>
 
@@ -1027,6 +1086,339 @@ function toggleMenu(force){
   new MutationObserver(labels).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
   mark(0);
 })();
+
+/* ================= effects ================= */
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  /* ---------- 1. particle portrait ---------- */
+  (function(){
+    var btn = document.getElementById('portrait-btn');
+    if (!btn) return;
+    var img = btn.querySelector('img');
+    var cv = btn.querySelector('.pp-canvas');
+    if (reduce || !cv || !cv.getContext) { btn.classList.add('pp-ready'); return; }
+    var ctx = cv.getContext('2d');
+    var W, H, ox, oy, iw, step, cols, rows, n;
+    var hx, hy, px, py, vx, vy, col, delay;
+    var buf, data32, running = false, mode = 'idle', t0 = 0, mouse = null, built = false;
+
+    function build(){
+      W = btn.clientWidth; H = btn.clientHeight;
+      ox = img.offsetLeft; oy = img.offsetTop; iw = img.clientWidth;
+      if (!W || !iw || !img.complete || !img.naturalWidth) return false;
+      cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+      step = iw < 380 ? 4 : 4.5;
+      cols = Math.floor(iw / step); rows = cols;
+      n = cols * rows;
+      var off = document.createElement('canvas');
+      off.width = cols; off.height = rows;
+      var octx = off.getContext('2d');
+      // object-fit:cover + object-position:center 30% on a square image in a square box = whole image
+      var px0;
+      try { octx.drawImage(img, 0, 0, cols, rows); px0 = octx.getImageData(0, 0, cols, rows).data; } catch (e) { return false; }
+      hx = new Float32Array(n); hy = new Float32Array(n);
+      px = new Float32Array(n); py = new Float32Array(n);
+      vx = new Float32Array(n); vy = new Float32Array(n);
+      col = new Uint32Array(n); delay = new Float32Array(n);
+      var little = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
+      for (var r = 0, i = 0; r < rows; r++) for (var c = 0; c < cols; c++, i++) {
+        hx[i] = ox + (c + .5) * step; hy[i] = oy + (r + .5) * step;
+        px[i] = hx[i]; py[i] = hy[i];
+        var k = i * 4, R = px0[k], G = px0[k+1], B = px0[k+2];
+        col[i] = little ? (255 << 24 | B << 16 | G << 8 | R) >>> 0 : (R << 24 | G << 16 | B << 8 | 255) >>> 0;
+      }
+      buf = ctx.createImageData(cv.width, cv.height);
+      data32 = new Uint32Array(buf.data.buffer);
+      built = true;
+      return true;
+    }
+
+    function draw(){
+      data32.fill(0);
+      var cw = cv.width, ch = cv.height;
+      var ds = Math.max(2, Math.round(step * DPR * .84));
+      for (var i = 0; i < n; i++) {
+        var x = Math.round(px[i] * DPR - ds / 2), y = Math.round(py[i] * DPR - ds / 2);
+        if (x < 0 || y < 0 || x + ds > cw || y + ds > ch) continue;
+        var c = col[i], o = y * cw + x;
+        for (var yy = 0; yy < ds; yy++, o += cw) for (var xx = 0; xx < ds; xx++) data32[o + xx] = c;
+      }
+      ctx.putImageData(buf, 0, 0);
+    }
+
+    function tick(now){
+      var t = now - t0, moving = 0;
+      var k = mode === 'intro' ? .045 : .07, damp = mode === 'intro' ? .86 : .8;
+      var R = 78, R2 = R * R;
+      for (var i = 0; i < n; i++) {
+        if (mode === 'intro' && t < delay[i]) { moving++; continue; }
+        var ax = (hx[i] - px[i]) * k, ay = (hy[i] - py[i]) * k;
+        if (mouse) {
+          var dx = px[i] - mouse.x, dy = py[i] - mouse.y, d2 = dx * dx + dy * dy;
+          if (d2 < R2 && d2 > .01) {
+            var d = Math.sqrt(d2), f = (1 - d / R); f = f * f * 9;
+            ax += dx / d * f; ay += dy / d * f;
+          }
+        }
+        vx[i] = (vx[i] + ax) * damp; vy[i] = (vy[i] + ay) * damp;
+        px[i] += vx[i]; py[i] += vy[i];
+        if (Math.abs(hx[i] - px[i]) > .4 || Math.abs(hy[i] - py[i]) > .4 || Math.abs(vx[i]) > .05) moving++;
+      }
+      draw();
+      if (mode === 'intro' && moving === 0) { finishIntro(); return; }
+      if (mode === 'hover-out' && moving === 0) { btn.classList.remove('pp-on'); running = false; mode = 'idle'; return; }
+      requestAnimationFrame(tick);
+    }
+    function start(){ if (!running) { running = true; requestAnimationFrame(tick); } }
+
+    function finishIntro(){
+      // snap home, show the real photo
+      for (var i = 0; i < n; i++) { px[i] = hx[i]; py[i] = hy[i]; vx[i] = vy[i] = 0; }
+      draw();
+      btn.classList.add('pp-ready');
+      btn.classList.remove('pp-on');
+      running = false; mode = 'idle';
+    }
+
+    function intro(){
+      if (!build()) { giveUp(); return; }
+      var cx = ox + iw / 2, cy = oy + iw / 2;
+      for (var i = 0; i < n; i++) {
+        var a = Math.random() * Math.PI * 2, rad = iw * (.35 + Math.random() * .55);
+        px[i] = cx + Math.cos(a) * rad; py[i] = cy + Math.sin(a) * rad * .9;
+        vx[i] = vy[i] = 0;
+        var dx = hx[i] - cx, dy = hy[i] - cy;
+        delay[i] = Math.sqrt(dx * dx + dy * dy) / iw * 420 + Math.random() * 260;
+      }
+      mode = 'intro'; t0 = performance.now();
+      btn.classList.add('pp-on');
+      draw(); start();
+      setTimeout(function(){ if (mode === 'intro') finishIntro(); }, 2600);
+    }
+
+    function giveUp(){ btn.classList.add('pp-ready'); btn.classList.remove('pp-on'); }
+    function whenReady(fn){
+      var ok = function(){ if (img.naturalWidth) fn(); else giveUp(); };
+      if (img.complete) {
+        if (!img.naturalWidth) { giveUp(); return; }   // photo missing or broken: just show the normal frame
+        (img.decode ? img.decode() : Promise.resolve()).then(ok, giveUp);
+      } else {
+        img.addEventListener('load', ok, { once: true });
+        img.addEventListener('error', giveUp, { once: true });
+      }
+    }
+    whenReady(function(){
+      if (!('IntersectionObserver' in window)) { intro(); return; }
+      var io = new IntersectionObserver(function(es){
+        if (es[0].isIntersecting) { io.disconnect(); intro(); }
+      }, { threshold: .35 });
+      io.observe(btn);
+    });
+
+    if (fine) {
+      btn.addEventListener('pointerenter', function(){
+        if (mode === 'intro' || !btn.classList.contains('pp-ready')) return;
+        if (document.getElementById('flip').classList.contains('open')) return;
+        if (!built || cv.width !== Math.round(btn.clientWidth * DPR)) { if (!build()) return; }
+        mode = 'hover'; btn.classList.add('pp-on'); start();
+      });
+      btn.addEventListener('pointermove', function(e){
+        if (mode !== 'hover') return;
+        var r = cv.getBoundingClientRect();
+        mouse = { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height };
+      });
+      btn.addEventListener('pointerleave', function(){
+        mouse = null;
+        if (mode === 'hover') mode = 'hover-out';
+      });
+      btn.addEventListener('click', function(){
+        mouse = null; running = false; mode = 'idle';
+        btn.classList.remove('pp-on');
+      });
+    }
+    var rt;
+    window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(function(){ built = false; }, 200); });
+  })();
+
+  /* ---------- 2. liquid distortion on Selected work visuals ---------- */
+  (function(){
+    if (reduce) return;
+    var targets = document.querySelectorAll('#work .proj-media > img, #work .gallery img, #work .concept-tile');
+    if (!targets.length) return;
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'lq-defs'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+    document.body.appendChild(svg);
+    targets.forEach(function(el, i){
+      var f = document.createElementNS(NS, 'filter');
+      f.setAttribute('id', 'lq' + i);
+      f.setAttribute('x', '-4%'); f.setAttribute('y', '-4%'); f.setAttribute('width', '108%'); f.setAttribute('height', '108%');
+      f.setAttribute('color-interpolation-filters', 'sRGB');
+      var turb = document.createElementNS(NS, 'feTurbulence');
+      turb.setAttribute('type', 'fractalNoise'); turb.setAttribute('baseFrequency', '0.008 0.016');
+      turb.setAttribute('numOctaves', '2'); turb.setAttribute('seed', String(3 + i)); turb.setAttribute('result', 'n');
+      var disp = document.createElementNS(NS, 'feDisplacementMap');
+      disp.setAttribute('in', 'SourceGraphic'); disp.setAttribute('in2', 'n'); disp.setAttribute('scale', '0');
+      disp.setAttribute('xChannelSelector', 'R'); disp.setAttribute('yChannelSelector', 'G');
+      f.appendChild(turb); f.appendChild(disp); svg.appendChild(f);
+
+      var amp = 0, target = 0, run = false, lastX = null, lastY = null, kick = 0, t0 = performance.now();
+      function frame(now){
+        var t = (now - t0) / 1000;
+        amp += (target + kick - amp) * .09;
+        kick *= .93;
+        var bx = .008 + .0035 * Math.sin(t * 1.7), by = .016 + .005 * Math.cos(t * 1.3);
+        turb.setAttribute('baseFrequency', bx.toFixed(5) + ' ' + by.toFixed(5));
+        disp.setAttribute('scale', amp.toFixed(2));
+        if (amp < .15 && target === 0 && kick < .15) {
+          el.style.filter = ''; disp.setAttribute('scale', '0'); run = false; return;
+        }
+        requestAnimationFrame(frame);
+      }
+      function go(){
+        el.style.filter = 'url(#lq' + i + ')';
+        if (!run) { run = true; requestAnimationFrame(frame); }
+      }
+      if (fine) {
+        el.addEventListener('pointerenter', function(){ target = 10; kick = 8; go(); });
+        el.addEventListener('pointermove', function(e){
+          if (lastX !== null) {
+            var v = Math.min(Math.hypot(e.clientX - lastX, e.clientY - lastY), 60);
+            kick = Math.min(kick + v * .3, 16);
+          }
+          lastX = e.clientX; lastY = e.clientY; go();
+        });
+        el.addEventListener('pointerleave', function(){ target = 0; lastX = lastY = null; });
+      } else {
+        // touch: one ripple when the visual scrolls into view, and on tap
+        var pulse = function(){ target = 0; kick = 22; go(); };
+        el.addEventListener('pointerdown', pulse);
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function(es){
+            if (es[0].isIntersecting) { io.disconnect(); pulse(); }
+          }, { threshold: .6 });
+          io.observe(el);
+        }
+      }
+    });
+  })();
+
+  /* ---------- 3. image accordion (desktop) + 4. 3D parallax thumbnails ---------- */
+  (function(){
+    var wrap = document.querySelector('.sites');
+    if (!wrap) return;
+    var sites = Array.prototype.slice.call(wrap.querySelectorAll('.site'));
+    var wide = window.matchMedia('(min-width: 1021px)');
+    var TAB = 84, GAP = 12;
+    var openIdx = 0, hoverTimer = null;
+
+    function setOpen(i){
+      openIdx = i;
+      sites.forEach(function(s, j){
+        var on = j === i, inner = s.querySelector('.site-inner'), tab = s.querySelector('.site-tab');
+        s.classList.toggle('is-open', on);
+        tab.setAttribute('aria-expanded', on ? 'true' : 'false');
+        if (wrap.classList.contains('acc') && !on) inner.setAttribute('inert', ''); else inner.removeAttribute('inert');
+      });
+    }
+    function measure(){
+      if (!wrap.classList.contains('acc')) return;
+      var w = wrap.clientWidth - (sites.length - 1) * (TAB + GAP);
+      wrap.style.setProperty('--acc-w', w + 'px');
+      var h = 0;
+      sites.forEach(function(s){
+        var body = s.querySelector('.site-body');
+        body.style.alignSelf = 'start';
+        h = Math.max(h, body.offsetHeight);
+        body.style.alignSelf = '';
+      });
+      wrap.style.setProperty('--acc-h', Math.max(h, 540) + 'px');
+    }
+    function mode(){
+      var on = wide.matches;
+      wrap.classList.toggle('acc', on);
+      if (!on) { wrap.style.removeProperty('--acc-h'); wrap.style.removeProperty('--acc-w'); }
+      setOpen(openIdx); measure();
+    }
+    sites.forEach(function(s, i){
+      var tab = s.querySelector('.site-tab');
+      tab.addEventListener('click', function(){ setOpen(i); });
+      tab.addEventListener('focus', function(){ setOpen(i); });
+      s.addEventListener('pointerenter', function(e){
+        if (e.pointerType !== 'mouse' || !wrap.classList.contains('acc') || i === openIdx) return;
+        clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(function(){ setOpen(i); }, 160);
+      });
+      s.addEventListener('pointerleave', function(){ clearTimeout(hoverTimer); });
+    });
+    if (wide.addEventListener) wide.addEventListener('change', mode); else wide.addListener(mode);
+    var rt; window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(measure, 120); });
+    if ('ResizeObserver' in window) {
+      var ro = new ResizeObserver(function(){ clearTimeout(rt); rt = setTimeout(measure, 60); });
+      sites.forEach(function(s){ ro.observe(s.querySelector('.site-body')); });
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(measure);
+    mode();
+
+    /* 3D parallax */
+    if (reduce) return;
+    var medias = Array.prototype.slice.call(wrap.querySelectorAll('.site-media'));
+    medias.forEach(function(m){
+      var cur = { x: 0, y: 0 }, tgt = { x: 0, y: 0 }, run = false, hovering = false;
+      function apply(){
+        m.style.setProperty('--ry', (cur.x * 9).toFixed(2) + 'deg');
+        m.style.setProperty('--rx', (-cur.y * 7).toFixed(2) + 'deg');
+        m.style.setProperty('--tx', (cur.x * 10).toFixed(1) + 'px');
+        m.style.setProperty('--ty', (cur.y * 8).toFixed(1) + 'px');
+        m.style.setProperty('--bx', (-cur.x * 22).toFixed(1) + 'px');
+        m.style.setProperty('--by', (-cur.y * 18).toFixed(1) + 'px');
+        m.style.setProperty('--sc', (1 + (hovering ? .03 : 0) * Math.min(1, Math.abs(cur.x) + Math.abs(cur.y) + .6)).toFixed(4));
+      }
+      function loop(){
+        cur.x += (tgt.x - cur.x) * .09; cur.y += (tgt.y - cur.y) * .09;
+        apply();
+        if (Math.abs(tgt.x - cur.x) + Math.abs(tgt.y - cur.y) < .001 && !hovering) { run = false; return; }
+        requestAnimationFrame(loop);
+      }
+      function kick(){ if (!run) { run = true; requestAnimationFrame(loop); } }
+      m.__tilt = function(x, y){ tgt.x = x; tgt.y = y; kick(); };
+      if (fine) {
+        m.addEventListener('pointermove', function(e){
+          var r = m.getBoundingClientRect();
+          hovering = true;
+          tgt.x = ((e.clientX - r.left) / r.width - .5) * 2;
+          tgt.y = ((e.clientY - r.top) / r.height - .5) * 2;
+          kick();
+        });
+        m.addEventListener('pointerleave', function(){ hovering = false; tgt.x = 0; tgt.y = 0; kick(); });
+      }
+    });
+    if (!fine) {
+      // touch screens: tilt follows the scroll position instead of the mouse
+      var ticking = false;
+      function onScroll(){
+        if (ticking) return; ticking = true;
+        requestAnimationFrame(function(){
+          ticking = false;
+          var vh = window.innerHeight;
+          medias.forEach(function(m){
+            var r = m.getBoundingClientRect();
+            if (r.bottom < -50 || r.top > vh + 50) return;
+            var p = ((r.top + r.height / 2) / vh - .5) * 2; // -1 top .. 1 bottom
+            p = Math.max(-1, Math.min(1, p));
+            m.__tilt(p * -.35, p * .8);
+          });
+        });
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
+  })();
+})();
+
 </script>
 </body>
 </html>
