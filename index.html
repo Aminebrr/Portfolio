@@ -109,6 +109,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
 .btn{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:16px;padding:14px 22px;border-radius:999px;border:1.5px solid var(--ink);transition:transform .15s}
 .btn:hover{transform:translateY(-2px)}
+.btn.mag{transform:translate(var(--mx,0px),var(--my,0px));transition:background .2s,color .2s}
+.btn.mag:hover{transform:translate(var(--mx,0px),calc(var(--my,0px) - 2px))}
 .btn.solid{background:var(--ink);color:var(--paper)}
 .portrait{position:relative;background:var(--blue);border-radius:28px;padding:22px 22px 0;border:1.5px solid var(--ink)}
 .portrait img{border-radius:16px 16px 0 0;width:100%;aspect-ratio:1/1;object-fit:cover;object-position:center 30%}
@@ -423,6 +425,26 @@ button.portrait:hover .peek .arr,button.portrait:focus-visible .peek .arr{transf
 @media (prefers-reduced-motion:reduce){
   .sites.acc .site,.sites.acc .site-inner{transition:none}
 }
+
+/* ---------- sticky nav: compact + progress + current section ---------- */
+html{scroll-padding-top:76px}
+.top{transition:box-shadow .25s ease}
+.top .wrap{transition:height .25s ease}
+.top.scrolled{box-shadow:0 8px 24px -14px rgba(14,14,14,.35)}
+.top.scrolled .wrap{height:56px}
+.top-progress{position:absolute;left:0;right:0;bottom:-1.5px;height:3px;background:var(--blue);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
+.nav a.active{background:var(--lime);color:var(--ink)}
+.nav a.active:hover{background:var(--ink);color:var(--paper)}
+.mobile-nav a.active{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;text-decoration-color:var(--blue)}
+
+/* ---------- scroll reveal ---------- */
+.rv{opacity:0;transform:translateY(32px);transition:opacity .7s ease var(--rv-d,0ms),transform .9s cubic-bezier(.16,1,.3,1) var(--rv-d,0ms)}
+.rv.rv-in{opacity:1;transform:none}
+@media print{.rv{opacity:1;transform:none}}
+
+/* ---------- magnetic buttons ---------- */
+.mail.mag,.lang.mag,.menu-btn.mag{transform:translate(var(--mx,0px),var(--my,0px))}
+@media (prefers-reduced-motion:reduce){.top,.top .wrap{transition:none}}
 </style>
 </head>
 <body>
@@ -1205,6 +1227,115 @@ function toggleMenu(force){
       window.addEventListener('scroll', onScroll, { passive: true });
       onScroll();
     }
+  })();
+})();
+
+
+/* ================= sticky nav, scroll reveal, magnetic buttons ================= */
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* ---------- sticky nav: compact on scroll, progress bar, current section ---------- */
+  (function(){
+    var top = document.querySelector('.top'); if (!top) return;
+    var bar = document.createElement('span'); bar.className = 'top-progress'; bar.setAttribute('aria-hidden', 'true');
+    top.appendChild(bar);
+    var links = Array.prototype.slice.call(document.querySelectorAll('.nav a[href^="#"], .mobile-nav a[href^="#"]'));
+    var ids = []; links.forEach(function(a){ var id = a.getAttribute('href').slice(1); if (id && ids.indexOf(id) < 0 && document.getElementById(id)) ids.push(id); });
+    var secs = ids.map(function(id){ return document.getElementById(id); });
+    var ticking = false, current = null;
+    function update(){
+      ticking = false;
+      var y = window.scrollY || document.documentElement.scrollTop;
+      top.classList.toggle('scrolled', y > 24);
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0).toFixed(4) + ')';
+      var line = window.innerHeight * .35, now = null;
+      secs.forEach(function(s){ var r = s.getBoundingClientRect(); if (r.top <= line && r.bottom > line) now = s.id; });
+      if (max - y < 4) now = ids[ids.length - 1];
+      if (now !== current) {
+        current = now;
+        links.forEach(function(a){
+          var on = a.getAttribute('href') === '#' + now;
+          a.classList.toggle('active', on);
+          if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+        });
+      }
+    }
+    window.addEventListener('scroll', function(){ if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  })();
+
+  /* ---------- scroll reveal ---------- */
+  (function(){
+    if (reduce || !('IntersectionObserver' in window)) return;
+    var wide = window.matchMedia('(min-width: 1021px)').matches;
+    var sel = ['.sec-head', '.proj', '.post', '.tile', '.about-text', '.edu li', '.cert', '.more',
+               '.touch-head', '.contact p', '.contact .mail', '.contact .btns', wide ? '.sites' : '.site'];
+    var els = [];
+    sel.forEach(function(s){ document.querySelectorAll(s).forEach(function(el){ if (els.indexOf(el) < 0) els.push(el); }); });
+    // stagger siblings that come in together
+    els.forEach(function(el){
+      var sibs = Array.prototype.filter.call(el.parentNode.children, function(c){ return els.indexOf(c) >= 0; });
+      var i = sibs.indexOf(el);
+      el.style.setProperty('--rv-d', (Math.min(i, 5) * 70) + 'ms');
+      el.classList.add('rv');
+    });
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (e.isIntersecting) {
+          e.target.classList.add('rv-in');
+          io.unobserve(e.target);
+          // drop the reveal styles once done so they never interfere with other effects
+          setTimeout(function(){ e.target.classList.remove('rv', 'rv-in'); e.target.style.removeProperty('--rv-d'); }, 1400);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+    els.forEach(function(el){ io.observe(el); });
+    // safety: if someone jumps far (e.g. Contact link) everything above is shown too
+    window.addEventListener('hashchange', function(){
+      els.forEach(function(el){ if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('rv-in'); });
+    });
+  })();
+
+  /* ---------- magnetic buttons ---------- */
+  (function(){
+    if (reduce || !fine) return;
+    var btns = Array.prototype.slice.call(document.querySelectorAll('.btn, .contact .mail, .lang, .menu-btn'));
+    var ZONE = 46, PULL = .3, MAXD = 10;
+    var mx = -9999, my = -9999, raf = null;
+    var state = btns.map(function(){ return { x: 0, y: 0, tx: 0, ty: 0 }; });
+    function frame(){
+      raf = null; var moving = false;
+      btns.forEach(function(b, i){
+        var st = state[i];
+        var r = b.getBoundingClientRect();
+        st.tx = 0; st.ty = 0;
+        if (r.width && r.bottom > -ZONE && r.top < window.innerHeight + ZONE) {
+          var cx = r.left + r.width / 2 - st.x, cy = r.top + r.height / 2 - st.y; // centre without our own offset
+          var dx = mx - cx, dy = my - cy;
+          var ox = Math.max(0, Math.abs(dx) - r.width / 2), oy = Math.max(0, Math.abs(dy) - r.height / 2);
+          var dist = Math.sqrt(ox * ox + oy * oy);
+          if (dist < ZONE) {
+            var k = 1 - dist / ZONE;
+            st.tx = Math.max(-MAXD, Math.min(MAXD, dx * PULL * k));
+            st.ty = Math.max(-MAXD, Math.min(MAXD, dy * PULL * k));
+          }
+        }
+        st.x += (st.tx - st.x) * .2; st.y += (st.ty - st.y) * .2;
+        if (Math.abs(st.tx - st.x) > .05 || Math.abs(st.ty - st.y) > .05) moving = true;
+        b.style.setProperty('--mx', st.x.toFixed(2) + 'px');
+        b.style.setProperty('--my', st.y.toFixed(2) + 'px');
+      });
+      if (moving) raf = requestAnimationFrame(frame);
+    }
+    function kick(){ if (!raf) raf = requestAnimationFrame(frame); }
+    document.addEventListener('pointermove', function(e){ if (e.pointerType !== 'mouse') return; mx = e.clientX; my = e.clientY; kick(); }, { passive: true });
+    document.addEventListener('pointerleave', function(){ mx = my = -9999; kick(); });
+    window.addEventListener('scroll', kick, { passive: true });
+    btns.forEach(function(b){ b.classList.add('mag'); });
   })();
 })();
 
